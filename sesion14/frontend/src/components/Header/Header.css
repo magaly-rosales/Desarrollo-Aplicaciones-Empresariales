@@ -50,3 +50,9 @@
   font-size: 0.8rem;
   text-align: center;
 }
+
+.header__logout {
+  padding: 0.3rem 0.8rem;
+  border-color: #c9d3ea;
+  color: #fff;
+}
