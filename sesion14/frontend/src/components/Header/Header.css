@@ -51,7 +51,8 @@
   text-align: center;
 }
 
-.header__logout {
+/* Higher specificity than .btn--outline (index.css loads later) */
+.header .header__logout {
   padding: 0.3rem 0.8rem;
   border-color: #c9d3ea;
   color: #fff;
