@@ -1,0 +1,53 @@
+.orders {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.order__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.order__header h3 {
+  margin: 0;
+}
+
+.order__date {
+  margin: 0.2rem 0 0.6rem;
+  color: #8a94a6;
+  font-size: 0.9rem;
+}
+
+.order__items {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.order__total {
+  margin: 0.7rem 0 0;
+  font-weight: 700;
+}
+
+.order__status {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.order__status--pending {
+  background: #fff4d6;
+  color: #8a5a00;
+}
+
+.order__status--paid {
+  background: #e6f6ec;
+  color: #1e6b3a;
+}
+
+.order__status--cancelled {
+  background: #fde8e8;
+  color: #9b1c1c;
+}

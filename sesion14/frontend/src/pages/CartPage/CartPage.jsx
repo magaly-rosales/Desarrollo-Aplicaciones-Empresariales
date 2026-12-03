@@ -1,5 +1,8 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
+import { createOrder } from "../../api/orders.js";
+import useAuth from "../../hooks/useAuth.js";
 import useCart from "../../hooks/useCart.js";
 import "./CartPage.css";
 
@@ -8,6 +11,34 @@ const money = (value) => (Math.round(value * 100) / 100).toFixed(2);
 
 export default function CartPage() {
   const { items, subtotal, setQty, removeItem, clearCart } = useCart();
+  const { token, isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleCheckout = async () => {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: "/cart" } });
+      return;
+    }
+    setError("");
+    setSending(true);
+    try {
+      const order = await createOrder(token, items);
+      clearCart();
+      navigate("/orders", { state: { createdId: order.id, total: order.total } });
+    } catch (err) {
+      if (err.status === 401) {
+        await logout();
+        navigate("/login", { state: { from: "/cart" } });
+        return;
+      }
+      // 409 = not enough stock, 404 = product no longer exists: the cart stays as it was
+      setError(err.status === 409 ? `Sin stock suficiente: ${err.message}` : err.message);
+    } finally {
+      setSending(false);
+    }
+  };
 
   if (items.length === 0) {
     return (
@@ -73,8 +104,14 @@ export default function CartPage() {
           Este total es <strong>provisional</strong>: lo calcula el navegador con los precios que viste.
           El total real lo confirma el servidor al crear el pedido, con los precios y el stock del catálogo.
         </p>
+        {error && <p className="alert alert--error">{error}</p>}
         <div className="cart-summary__actions">
-          <button type="button" className="btn btn--outline" onClick={clearCart}>Vaciar carrito</button>
+          <button type="button" className="btn btn--outline" onClick={clearCart} disabled={sending}>
+            Vaciar carrito
+          </button>
+          <button type="button" className="btn" onClick={handleCheckout} disabled={sending}>
+            {sending ? "Enviando pedido..." : isAuthenticated ? "Confirmar pedido" : "Ingresa para confirmar"}
+          </button>
         </div>
       </div>
     </section>

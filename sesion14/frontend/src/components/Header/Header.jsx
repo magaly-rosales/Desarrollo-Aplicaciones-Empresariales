@@ -25,6 +25,7 @@ export default function Header() {
           </NavLink>
           {isAuthenticated ? (
             <>
+              <NavLink to="/orders">Mis pedidos</NavLink>
               <span className="header__user">Hola, {user.username}</span>
               <button type="button" className="btn btn--outline header__logout" onClick={handleLogout}>
                 Salir
