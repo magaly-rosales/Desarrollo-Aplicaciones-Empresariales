@@ -1,0 +1,20 @@
+import { Route, Routes } from "react-router-dom";
+
+import Header from "./components/Header/Header.jsx";
+import CatalogPage from "./pages/CatalogPage/CatalogPage.jsx";
+import ProductDetailPage from "./pages/ProductDetailPage/ProductDetailPage.jsx";
+
+export default function App() {
+  return (
+    <>
+      <Header />
+      <main className="container">
+        <Routes>
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/products/:sku" element={<ProductDetailPage />} />
+          <Route path="*" element={<p>Página no encontrada.</p>} />
+        </Routes>
+      </main>
+    </>
+  );
+}
