@@ -1,4 +1,4 @@
-import { apiFetch } from "./client.js";
+import { api } from "./client.js";
 
-export const getProducts = () => apiFetch("/products/");
-export const getProduct = (sku) => apiFetch(`/products/${sku}/`);
+export const getProducts = () => api.get("/products/").then((response) => response.data);
+export const getProduct = (sku) => api.get(`/products/${sku}/`).then((response) => response.data);

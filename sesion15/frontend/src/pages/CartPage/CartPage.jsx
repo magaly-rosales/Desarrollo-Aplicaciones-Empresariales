@@ -11,7 +11,7 @@ const money = (value) => (Math.round(value * 100) / 100).toFixed(2);
 
 export default function CartPage() {
   const { items, subtotal, setQty, removeItem, clearCart } = useCart();
-  const { token, isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -24,12 +24,12 @@ export default function CartPage() {
     setError("");
     setSending(true);
     try {
-      const order = await createOrder(token, items);
+      const order = await createOrder(items);
       clearCart();
       navigate("/orders", { state: { createdId: order.id, total: order.total } });
     } catch (err) {
       if (err.status === 401) {
-        await logout();
+        logout();
         navigate("/login", { state: { from: "/cart" } });
         return;
       }

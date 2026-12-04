@@ -1,43 +1,22 @@
-import { createContext, useCallback, useMemo, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
 
 import * as authApi from "../api/auth.js";
-
-const STORAGE_KEY = "shop.auth";
+import { tokenStore } from "../api/client.js";
 
 export const AuthContext = createContext(null);
 
-function readStoredAuth() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : { token: null, user: null };
-  } catch {
-    return { token: null, user: null };
-  }
-}
-
+// The context only knows WHO is logged in. The tokens stay inside src/api/client.js.
 export function AuthProvider({ children }) {
-  // Read once on start: after a reload the client already knows who is logged in,
-  // without asking the server again.
-  const [auth, setAuth] = useState(readStoredAuth);
+  const [user, setUser] = useState(tokenStore.getUser);
 
-  const login = useCallback(async (username, password) => {
-    const data = await authApi.login(username, password);
-    const next = { token: data.token, user: data.user };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setAuth(next);
-    return data.user;
-  }, []);
+  useEffect(() => tokenStore.subscribe(setUser), []);
 
-  const logout = useCallback(async () => {
-    const { token } = auth;
-    localStorage.removeItem(STORAGE_KEY);
-    setAuth({ token: null, user: null });
-    if (token) await authApi.logout(token).catch(() => null);
-  }, [auth]);
+  const login = useCallback((username, password) => authApi.login(username, password), []);
+  const logout = useCallback(() => authApi.logout(), []);
 
   const value = useMemo(
-    () => ({ token: auth.token, user: auth.user, isAuthenticated: Boolean(auth.token), login, logout }),
-    [auth, login, logout]
+    () => ({ user, isAuthenticated: Boolean(user), login, logout }),
+    [user, login, logout]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

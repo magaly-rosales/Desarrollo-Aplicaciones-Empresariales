@@ -1,6 +1,11 @@
-import { apiFetch } from "./client.js";
+import { api, tokenStore } from "./client.js";
 
-export const login = (username, password) =>
-  apiFetch("/auth/login/", { method: "POST", body: { username, password } });
+export async function login(username, password) {
+  const { data } = await api.post("/auth/token/", { username, password });
+  tokenStore.setSession(data); // { access, refresh, user }: stored in one place only
+  return data.user;
+}
 
-export const logout = (token) => apiFetch("/auth/logout/", { method: "POST", token });
+export function logout() {
+  tokenStore.clear();
+}

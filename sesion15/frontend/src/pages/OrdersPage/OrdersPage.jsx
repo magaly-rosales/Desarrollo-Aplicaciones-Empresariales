@@ -8,7 +8,7 @@ import "./OrdersPage.css";
 const formatDate = (iso) => new Date(iso).toLocaleString("es-PE");
 
 export default function OrdersPage() {
-  const { token, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [orders, setOrders] = useState([]);
@@ -16,18 +16,18 @@ export default function OrdersPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    getMyOrders(token)
+    getMyOrders()
       .then(setOrders)
-      .catch(async (err) => {
+      .catch((err) => {
         if (err.status === 401) {
-          await logout();
+          logout();
           navigate("/login", { state: { from: "/orders" } });
           return;
         }
         setError(err.message);
       })
       .finally(() => setLoading(false));
-  }, [token, logout, navigate]);
+  }, [logout, navigate]);
 
   if (loading) return <p>Cargando tus pedidos...</p>;
 

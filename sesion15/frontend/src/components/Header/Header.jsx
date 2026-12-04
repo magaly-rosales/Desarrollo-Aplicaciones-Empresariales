@@ -9,8 +9,8 @@ export default function Header() {
   const { count } = useCart();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
+  const handleLogout = () => {
+    logout();
     navigate("/");
   };
 

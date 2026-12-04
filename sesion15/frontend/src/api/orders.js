@@ -1,11 +1,9 @@
-import { apiFetch } from "./client.js";
+import { api } from "./client.js";
 
-// Only sku and quantity travel to the server: the price is decided there.
-export const createOrder = (token, items) =>
-  apiFetch("/orders/", {
-    method: "POST",
-    token,
-    body: { items: items.map((item) => ({ sku: item.sku, qty: item.qty })) },
-  });
+// Only sku and quantity travel to the server: the price and the total are decided there.
+export const createOrder = (items) =>
+  api
+    .post("/orders/", { items: items.map((item) => ({ sku: item.sku, qty: item.qty })) })
+    .then((response) => response.data);
 
-export const getMyOrders = (token) => apiFetch("/orders/", { token });
+export const getMyOrders = () => api.get("/orders/").then((response) => response.data);
