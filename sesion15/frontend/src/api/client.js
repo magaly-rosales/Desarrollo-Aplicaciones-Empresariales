@@ -51,11 +51,47 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Response interceptor: turn Axios errors into { message, status } for the screens.
+// Response interceptor: if the access token expired (401), try the refresh token once and repeat
+// the request. If the refresh is also rejected, close the session and send the user to the login.
+let refreshing = null; // one refresh shared by every request that failed at the same time
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(toAppError(error))
+  async (error) => {
+    const original = error.config;
+    const isAuthCall = original?.url?.startsWith("/auth/token");
+
+    if (error.response?.status === 401 && original && !original._retried && !isAuthCall) {
+      original._retried = true;
+      try {
+        refreshing ??= refreshAccess().finally(() => {
+          refreshing = null;
+        });
+        await refreshing;
+        return api(original); // the request interceptor adds the NEW access token
+      } catch {
+        expireSession();
+      }
+    }
+    return Promise.reject(toAppError(error));
+  }
 );
+
+async function refreshAccess() {
+  const refresh = tokenStore.getRefresh();
+  if (!refresh) throw new Error("No refresh token");
+  // plain axios (not api) so this call does not go through the interceptors again
+  const { data } = await axios.post(`${API_URL}/auth/token/refresh/`, { refresh });
+  tokenStore.setAccess(data.access);
+}
+
+function expireSession() {
+  const hadSession = Boolean(tokenStore.getUser());
+  tokenStore.clear();
+  if (hadSession && window.location.pathname !== "/login") {
+    window.location.assign(`/login?expired=1&next=${encodeURIComponent(window.location.pathname)}`);
+  }
+}
 
 export function toAppError(error) {
   const status = error.response?.status ?? 0;
