@@ -1,19 +1,13 @@
-"""Read-only catalog for the React client (DRF)."""
-from rest_framework import generics
-from rest_framework.permissions import AllowAny
+"""Catalog API: public reading, writing only for the shop staff."""
+from rest_framework import viewsets
 
 from shop.models import Product
+from shop.permissions import IsStaffOrReadOnly
 from shop.serializers import ProductSerializer
 
 
-class ProductListView(generics.ListAPIView):
+class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
-    permission_classes = [AllowAny]
-
-
-class ProductDetailView(generics.RetrieveAPIView):
-    queryset = Product.objects.all()
-    serializer_class = ProductSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsStaffOrReadOnly]
     lookup_field = "sku"
