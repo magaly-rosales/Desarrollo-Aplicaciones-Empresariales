@@ -1,0 +1,24 @@
+.login {
+  max-width: 380px;
+  margin: 2rem auto;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.login__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.login__form input {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c9d0dd;
+  border-radius: 8px;
+  font: inherit;
+}
