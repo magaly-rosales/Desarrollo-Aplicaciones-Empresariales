@@ -1,5 +1,7 @@
 // Single place that talks to the Django API.
-const API_URL = import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000/api";
+// The address comes from frontend/.env (VITE_API_URL), not from the code.
+const API_URL = import.meta.env.VITE_API_URL;
+if (!API_URL) throw new Error("Falta VITE_API_URL: copia frontend/.env.example a frontend/.env");
 
 export async function apiFetch(path, { method = "GET", body, token } = {}) {
   const headers = { "Content-Type": "application/json" };
