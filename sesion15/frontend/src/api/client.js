@@ -31,7 +31,8 @@ export const tokenStore = {
   getAccess: () => session?.access ?? null,
   getRefresh: () => session?.refresh ?? null,
   setSession: ({ access, refresh, user }) => saveSession({ access, refresh, user }),
-  setAccess: (access) => saveSession({ ...session, access }),
+  // rotation: the server sends a new refresh with every refresh; the old one is blacklisted
+  setTokens: (access, refresh) => saveSession({ ...session, access, refresh: refresh ?? session?.refresh }),
   clear: () => saveSession(null),
   subscribe: (listener) => {
     listeners.add(listener);
@@ -82,7 +83,7 @@ async function refreshAccess() {
   if (!refresh) throw new Error("No refresh token");
   // plain axios (not api) so this call does not go through the interceptors again
   const { data } = await axios.post(`${API_URL}/auth/token/refresh/`, { refresh });
-  tokenStore.setAccess(data.access);
+  tokenStore.setTokens(data.access, data.refresh);
 }
 
 function expireSession() {

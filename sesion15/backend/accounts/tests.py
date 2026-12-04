@@ -1,10 +1,12 @@
 """JWT: the token is issued, travels in Authorization: Bearer and can be refreshed."""
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from rest_framework.test import APITestCase
 
 
 class JwtTests(APITestCase):
     def setUp(self):
+        cache.clear()  # the login rate is counted in the cache
         User.objects.create_user("cliente1", password="test-pass")
 
     def obtain(self, password="test-pass"):
@@ -36,3 +38,35 @@ class JwtTests(APITestCase):
         access = self.obtain().json()["access"]
         self.client.credentials(HTTP_AUTHORIZATION=f"Token {access}")
         self.assertEqual(self.client.get("/api/orders/").status_code, 401)
+
+
+class AuditTests(APITestCase):
+    """Fixes from the security audit."""
+
+    def setUp(self):
+        cache.clear()
+        User.objects.create_user("cliente1", password="test-pass")
+
+    def obtain(self, password="test-pass"):
+        return self.client.post("/api/auth/token/", {"username": "cliente1", "password": password}, format="json")
+
+    def test_refresh_rotation_blacklists_the_old_refresh(self):
+        old = self.obtain().json()["refresh"]
+        first = self.client.post("/api/auth/token/refresh/", {"refresh": old}, format="json")
+        again = self.client.post("/api/auth/token/refresh/", {"refresh": old}, format="json")
+        self.assertEqual(first.status_code, 200)
+        self.assertIn("refresh", first.json())  # a new refresh comes with every refresh
+        self.assertEqual(again.status_code, 401)
+
+    def test_logout_blacklists_the_refresh(self):
+        tokens = self.obtain().json()
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {tokens['access']}")
+        self.assertEqual(self.client.post("/api/auth/logout/", {"refresh": tokens["refresh"]}, format="json").status_code, 205)
+        self.client.credentials()
+        after = self.client.post("/api/auth/token/refresh/", {"refresh": tokens["refresh"]}, format="json")
+        self.assertEqual(after.status_code, 401)
+
+    def test_too_many_login_attempts_are_throttled(self):
+        codes = [self.obtain("bad").status_code for _ in range(11)]
+        self.assertEqual(codes[:10], [401] * 10)
+        self.assertEqual(codes[10], 429)
